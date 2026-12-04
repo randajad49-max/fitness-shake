@@ -62,8 +62,8 @@ export function render(root, ctx) {
     ],
     () => [
       h('h2', {}, 'К чему привяжем Глоток?'),
-      h('p', { class: 'muted' }, 'Привычка лучше цепляется за то, что ты и так делаешь каждый день. Выбери от 1 до 3 моментов и примерное время.'),
-      anchorsForm(draft.anchors, (v) => { draft.anchors = v; }),
+      h('p', { class: 'muted' }, 'Привычка лучше цепляется за то, что ты и так делаешь каждый день. Выбери от 1 до 3 моментов: свой тоже можно добавить.'),
+      anchorsForm(draft.anchors, (v) => { draft.anchors = v; if (v.length) errorEl.textContent = ''; }),
       nav('Дальше', () => (draft.anchors.length ? '' : 'Выбери хотя бы один момент дня')),
     ],
     () => [

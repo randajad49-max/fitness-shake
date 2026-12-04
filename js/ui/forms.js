@@ -70,53 +70,60 @@ export function equipmentForm(equipment, onChange) {
   return h('div', { class: 'stack' }, chips, weightField);
 }
 
-export const ANCHOR_PRESETS = [
-  ['после утреннего кофе', '08:30'],
-  ['после завтрака', '09:00'],
-  ['после обеда', '13:30'],
-  ['после работы', '18:30'],
-  ['перед душем', '21:00'],
+// Moments to attach the daily Глоток to. None of them is right after a meal:
+// strength work on a full stomach is uncomfortable, before a meal is fine.
+export const ANCHOR_GROUPS = [
+  ['Утро', ['после умывания', 'пока варится утренний кофе', 'перед завтраком']],
+  ['День', ['перед обедом', 'в перерыве между делами']],
+  ['Вечер', ['когда пришла домой и переоделась', 'пока готовится ужин', 'перед вечерним душем']],
 ];
+export const ANCHOR_PRESETS = ANCHOR_GROUPS.flatMap(([, labels]) => labels);
+const MAX_ANCHORS = 3;
 
 export function anchorsForm(anchors, onChange) {
-  let list = anchors.map((a) => ({ ...a }));
+  let list = anchors.map((a) => ({ label: a.label }));
   const wrap = h('div', { class: 'stack' });
+  const isPreset = (label) => ANCHOR_PRESETS.includes(label);
+  const commit = () => { onChange(list); draw(); };
   const draw = () => {
-    fill(wrap, 
-      choices(ANCHOR_PRESETS.map(([label]) => ({ value: label, label })), list.map((a) => a.label), (labels) => {
-        const custom = list.filter((a) => !ANCHOR_PRESETS.some(([p]) => p === a.label));
-        const presets = labels.map((label) => list.find((a) => a.label === label) || { label, time: ANCHOR_PRESETS.find(([p]) => p === label)[1] });
-        list = [...presets, ...custom].slice(0, 3);
-        onChange(list);
-        draw();
-      }, { multi: true }),
-      list.length >= 3 ? h('p', { class: 'small muted' }, 'Три якоря — максимум, этого хватит.') : null,
-      ...list.map((a, i) => h('div', { class: 'row card card-line', style: { padding: '8px 12px' } },
+    const full = list.length >= MAX_ANCHORS;
+    fill(wrap,
+      ...ANCHOR_GROUPS.map(([title, labels]) => h('div', { class: 'stack', style: { gap: '8px' } },
+        h('p', { class: 'small muted', style: { fontWeight: 600 } }, title),
+        choices(labels.map((label) => ({ value: label, label })), list.map((a) => a.label), (picked) => {
+          const added = picked.filter((l) => !list.some((a) => a.label === l));
+          const removed = labels.filter((l) => !picked.includes(l));
+          list = list.filter((a) => !removed.includes(a.label));
+          for (const label of added) if (list.length < MAX_ANCHORS) list.push({ label });
+          commit();
+        }, { multi: true }))),
+      full ? h('p', { class: 'small muted' }, 'Три момента — максимум, этого хватит. Чтобы выбрать другой, сначала сними один из выбранных.') : null,
+      ...list.filter((a) => !isPreset(a.label)).map((a) => h('div', { class: 'row card card-line', style: { padding: '8px 12px' } },
         h('span', { class: 'grow' }, a.label),
-        h('input', {
-          type: 'time', value: a.time, 'aria-label': `Время: ${a.label}`,
-          onchange: (e) => { list[i] = { ...a, time: e.target.value || a.time }; onChange(list); },
-        }),
-        h('button', { class: 'btn btn-ghost', type: 'button', 'aria-label': `Убрать «${a.label}»`, style: { padding: '8px 16px' }, onclick: () => { list.splice(i, 1); onChange(list); draw(); } }, '✕'),
+        h('button', {
+          class: 'btn btn-ghost', type: 'button', 'aria-label': `Убрать «${a.label}»`, style: { padding: '8px 16px' },
+          onclick: () => { list = list.filter((x) => x.label !== a.label); commit(); },
+        }, '✕'),
       )),
-      list.length < 3 ? customAdder() : null,
+      full ? null : customAdder(),
     );
   };
   const customAdder = () => {
-    const input = h('input', { type: 'text', placeholder: 'свой вариант, например «после прогулки с собакой»', maxlength: '60' });
-    return h('div', { class: 'row' },
-      h('div', { class: 'grow' }, input),
-      h('button', {
-        class: 'btn btn-ghost', type: 'button',
-        onclick: () => {
-          const label = input.value.trim();
-          if (!label) { input.focus(); return; }
-          list = [...list, { label, time: '12:00' }].slice(0, 3);
-          onChange(list);
-          draw();
-        },
-      }, 'Добавить'),
-    );
+    const input = h('input', { type: 'text', placeholder: 'свой вариант, например «после прогулки с собакой»', maxlength: '60', 'aria-label': 'Свой момент' });
+    const error = h('p', { class: 'small', style: { color: 'var(--raspberry)' }, role: 'alert' });
+    const addCustom = () => {
+      const label = input.value.trim();
+      if (!label) { error.textContent = 'Напиши, после чего или перед чем будешь делать Глоток'; input.focus(); return; }
+      if (list.some((a) => a.label.toLowerCase() === label.toLowerCase())) { error.textContent = 'Этот момент уже выбран'; return; }
+      list = [...list, { label }];
+      commit();
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') addCustom(); });
+    input.addEventListener('input', () => { error.textContent = ''; });
+    return h('div', { class: 'stack', style: { gap: '4px' } },
+      h('p', { class: 'small muted', style: { fontWeight: 600 } }, 'Свой момент'),
+      h('div', { class: 'row' }, h('div', { class: 'grow' }, input), h('button', { class: 'btn btn-ghost', type: 'button', onclick: addCustom }, 'Добавить')),
+      error);
   };
   draw();
   return wrap;
