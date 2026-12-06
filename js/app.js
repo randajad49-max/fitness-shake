@@ -10,6 +10,7 @@ import * as player from './ui/player.js';
 import * as finish from './ui/finish.js';
 import * as progress from './ui/progress.js';
 import * as settings from './ui/settings.js';
+import * as routineEditor from './ui/routine-editor.js';
 
 const root = document.getElementById('app');
 let cleanup = null;
@@ -19,6 +20,7 @@ route('onboarding', onboarding.render, { nav: false });
 route('today', today.render);
 route('progress', progress.render);
 route('settings', settings.render);
+route('routine', routineEditor.render, { nav: false });
 route('precheck', precheck.render, { nav: false });
 route('player', player.render, { nav: false });
 route('finish', finish.render, { nav: false });

@@ -10,7 +10,7 @@ import { todayStr } from '../logic/dates.js';
 import { resetOnboarding } from './onboarding.js';
 import { hasRussianVoice } from '../player/voice.js';
 
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 
 /** Spec §11: tell her when the phone has no Russian voice (voices load a bit later). */
 function voiceNote() {

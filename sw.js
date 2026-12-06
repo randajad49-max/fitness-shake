@@ -1,6 +1,6 @@
 // Service worker: offline app shell + font caching.
 // Bump VERSION when the list of files changes.
-const VERSION = 'shake-v7';
+const VERSION = 'shake-v8';
 const NETWORK_WAIT_MS = 3000;
 const FONT_CACHE = 'shake-fonts';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@600&display=swap';
@@ -29,6 +29,7 @@ const SHELL = [
   'js/ui/finish.js',
   'js/ui/progress.js',
   'js/ui/settings.js',
+  'js/ui/routine-editor.js',
   'js/ui/chart.js',
   'js/ui/home/save.js',
   'js/ui/home/water.js',

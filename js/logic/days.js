@@ -1,6 +1,8 @@
 // One record per calendar day: water, routine ticks, activities, how she felt.
 import { addDays } from './dates.js';
 import { countedDays, activityDates } from './streak.js';
+import { partOfHour, sortByTime } from './routine.js';
+import { PARTS } from '../data/routine.js';
 
 export { activityDates };
 
@@ -30,7 +32,8 @@ export function toggleDone(day, id) {
 
 /** After a counted workout: tick the Глоток item it was started from, or the first one still open. */
 export function markWorkoutDone(day, routine, routineId) {
-  const workouts = routine.filter((x) => x.workout);
+  // Day order as on screen: part by part, by time inside a part.
+  const workouts = PARTS.flatMap((p) => sortByTime(routine.filter((x) => x.part === p.id))).filter((x) => x.workout);
   const target = workouts.find((x) => x.id === routineId) || workouts.find((x) => !day.done.includes(x.id));
   if (!target || day.done.includes(target.id)) return day;
   return { ...day, done: [...day.done, target.id] };
@@ -54,10 +57,7 @@ export function setFeel(day, patch) {
 }
 
 export function partOfDay(date = new Date()) {
-  const hour = date.getHours();
-  if (hour < 12) return 'morning';
-  if (hour < 18) return 'day';
-  return 'evening';
+  return partOfHour(date.getHours());
 }
 
 export function routineProgress(day, routine) {

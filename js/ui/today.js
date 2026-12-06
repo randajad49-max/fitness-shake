@@ -7,7 +7,7 @@ import { FEEL_OPTIONS } from '../data/routine.js';
 import { waterCard } from './home/water.js';
 import { activitiesCard, resetActivities } from './home/activities.js';
 import { weekCard, resetWeek } from './home/week.js';
-import { routineBlocks, resetRoutine } from './home/routine.js';
+import { routineBlocks } from './home/routine.js';
 import { phraseForDate } from '../logic/phrase.js';
 import { restrictions } from '../logic/health.js';
 import { PHRASES, KIND_LABEL } from '../data/phrases.js';
@@ -65,7 +65,7 @@ function dayDetails(state, date) {
 }
 
 export function render(root, ctx) {
-  if (ctx.entered) { resetActivities(); resetWeek(); resetRoutine(); }
+  if (ctx.entered) { resetActivities(); resetWeek(); }
   const { profile, sessions, meta, days } = ctx.state;
   const today = todayStr();
   const day = getDay(days, today);
