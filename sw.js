@@ -1,6 +1,6 @@
 // Service worker: offline app shell + font caching.
 // Bump VERSION when the list of files changes.
-const VERSION = 'shake-v6';
+const VERSION = 'shake-v7';
 const NETWORK_WAIT_MS = 3000;
 const FONT_CACHE = 'shake-fonts';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@600&display=swap';

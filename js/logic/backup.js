@@ -2,7 +2,7 @@
 
 const APP = 'fitness-shake';
 const VERSION = 1;
-const NOT_OURS = 'Файл не похож на копию Фитнес-шейка';
+const NOT_OURS = 'Файл не похож на копию из «Шейка»';
 const INCOMPLETE = 'В копии не хватает данных';
 const BROKEN = 'Копия повреждена: часть данных не читается';
 

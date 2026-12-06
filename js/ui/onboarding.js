@@ -38,7 +38,7 @@ export function render(root, ctx) {
   const screens = [
     () => [
       h('div', { class: 'card card-yellow stack', style: { padding: '24px' } },
-        h('h1', {}, 'Фитнес-шейк'),
+        h('h1', {}, 'Шейк'),
         h('p', {}, 'Силовые для крепких мышц и костей — маленькими порциями, каждый день.'),
       ),
       h('div', { class: 'stack' },

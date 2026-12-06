@@ -93,7 +93,7 @@ export function render(root, ctx) {
         ctx.go('onboarding');
       },
     }, 'Начать заново'),
-    h('p', { class: 'small muted', style: { textAlign: 'center' } }, `Фитнес-шейк ${APP_VERSION}`),
+    h('p', { class: 'small muted', style: { textAlign: 'center' } }, `Шейк ${APP_VERSION}`),
   );
 }
 
