@@ -27,12 +27,14 @@ setRenderHook((name, entry, params) => {
   if (!state.profile.onboarded && name !== 'onboarding') { go('onboarding'); return; }
   if (typeof cleanup === 'function') cleanup();
   cleanup = null;
-  if (name !== currentName) window.scrollTo(0, 0);
+  const entered = name !== currentName;
+  if (entered) window.scrollTo(0, 0);
   currentName = name;
   document.body.classList.toggle('no-nav', !entry.nav);
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === name));
   clear(root);
-  const ctx = { state, go, params, refresh: rerender };
+  // entered: this render opened the screen (not a refresh of the same screen).
+  const ctx = { state, go, params, refresh: rerender, entered };
   try {
     cleanup = entry.renderFn(root, ctx) || null;
   } catch (err) {

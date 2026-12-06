@@ -6,7 +6,8 @@ import { pickExercise, allowed } from '../logic/builder.js';
 import { restrictions } from '../logic/health.js';
 import { computeStreak, crossedMilestone, COUNT_RATIO } from '../logic/streak.js';
 import { todayStr } from '../logic/dates.js';
-import { addSession, saveProgress, saveMeta } from '../state.js';
+import { getDay, putDay, markWorkoutDone } from '../logic/days.js';
+import { addSession, saveProgress, saveMeta, saveDays } from '../state.js';
 import { PHRASES } from '../data/phrases.js';
 import { daysWord } from './today.js';
 
@@ -64,7 +65,7 @@ export function render(root, ctx) {
 
   if (!p.saved) {
     p.saved = true;
-    if (p.before === undefined) p.before = computeStreak(ctx.state.sessions, today).current;
+    if (p.before === undefined) p.before = computeStreak(ctx.state.sessions, today, ctx.state.days).current;
     const rateCtx = { version: p.session.version, mode: p.session.mode, equipment: ctx.state.profile.equipment, restr: p.restr || restrictions(ctx.state.profile.health) };
     const applied = counted ? applyRatings(ctx.state.progress, p.ratings || {}, today, rateCtx) : { progress: ctx.state.progress, events: [] };
     if (!p.doneProgress) p.events = applied.events;
@@ -83,7 +84,13 @@ export function render(root, ctx) {
           await saveMeta({ ...ctx.state.meta, focusIdx: (ctx.state.meta.focusIdx || 0) + 1, recent: p.session.exerciseIds });
           p.doneMeta = true;
         }
-        const after = computeStreak(ctx.state.sessions, today).current;
+        // A counted workout ticks its Глоток item in the routine (or the first one still open).
+        if (counted && !p.doneRoutine) {
+          const day = markWorkoutDone(getDay(ctx.state.days, today), ctx.state.profile.routine, p.routineId);
+          await saveDays(putDay(ctx.state.days, today, day));
+          p.doneRoutine = true;
+        }
+        const after = computeStreak(ctx.state.sessions, today, ctx.state.days).current;
         p.streak = after;
         p.milestone = counted ? crossedMilestone(p.before, after) : null;
       } catch (err) {

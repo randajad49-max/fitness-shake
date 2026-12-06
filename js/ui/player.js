@@ -14,7 +14,7 @@ const RATINGS = [['easy', 'Легко'], ['normal', 'Нормально'], ['har
 const AUTO_RATE_SEC = 12;
 
 export function render(root, ctx) {
-  const { session, restr = {} } = ctx.params;
+  const { session, restr = {}, routineId } = ctx.params;
   // Phone "Back" can land here again with old data: never restart a workout by accident.
   if (!session || ctx.params.ratio !== undefined || ctx.params.started) { ctx.go('today'); return undefined; }
   ctx.params.started = true;
@@ -62,7 +62,7 @@ export function render(root, ctx) {
     clearInterval(timer);
     release();
     const durationSec = Math.round((Date.now() - startedAt) / 1000);
-    ctx.go('finish', { session, restr, ratio: st.completedRatio, ratings, durationSec: fast ? Math.round(st.totalSec * st.completedRatio) : durationSec });
+    ctx.go('finish', { session, restr, routineId, ratio: st.completedRatio, ratings, durationSec: fast ? Math.round(st.totalSec * st.completedRatio) : durationSec });
   }
 
   const timer = setInterval(() => {

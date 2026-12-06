@@ -1,13 +1,16 @@
 // Settings (spec §4.8). Every change saves at once.
 import { h, toast, withLoading, add } from './dom.js';
-import { healthForm, equipmentForm, anchorsForm, bigDaysForm, bigDaysError, SAFETY_TEXT } from './forms.js';
+import { healthForm, equipmentForm, bigDaysForm, bigDaysError, SAFETY_TEXT } from './forms.js';
+import { glassesWord } from '../logic/routine.js';
+import { WATER_MIN_GOAL, WATER_MAX_GOAL } from '../data/routine.js';
+import { litres } from './home/water.js';
 import { saveProfile, saveMeta, replaceAll, resetAll, snapshot } from '../state.js';
 import { serialize, parseBackup } from '../logic/backup.js';
 import { todayStr } from '../logic/dates.js';
 import { resetOnboarding } from './onboarding.js';
 import { hasRussianVoice } from '../player/voice.js';
 
-const APP_VERSION = '1.0';
+const APP_VERSION = '2.0';
 
 /** Spec §11: tell her when the phone has no Russian voice (voices load a bit later). */
 function voiceNote() {
@@ -38,13 +41,30 @@ export function render(root, ctx) {
     h('span', {}, label),
     h('input', { type: 'checkbox', class: 'switch', checked: profile[key], onchange: (e) => save({ [key]: e.target.checked }) }));
 
+  const goalText = h('p', { class: 'grow' });
+  const minus = h('button', { class: 'btn btn-ghost btn-round', type: 'button', 'aria-label': 'Меньше стаканов', onclick: () => setGoal(-1) }, '−');
+  const plus = h('button', { class: 'btn btn-ghost btn-round', type: 'button', 'aria-label': 'Больше стаканов', onclick: () => setGoal(1) }, '+');
+  const drawGoal = () => {
+    goalText.textContent = `Цель: ${profile.waterGoal} ${glassesWord(profile.waterGoal)} · ${litres(profile.waterGoal)} л`;
+    minus.disabled = profile.waterGoal <= WATER_MIN_GOAL;
+    plus.disabled = profile.waterGoal >= WATER_MAX_GOAL;
+  };
+  const setGoal = (delta) => {
+    const next = Math.min(WATER_MAX_GOAL, Math.max(WATER_MIN_GOAL, profile.waterGoal + delta));
+    save({ waterGoal: next });
+    drawGoal();
+  };
+  drawGoal();
+
   const fileInput = h('input', { type: 'file', accept: 'application/json,.json', style: { display: 'none' }, onchange: (e) => restore(e, ctx) });
 
   add(root, 
     h('h1', {}, 'Настройки'),
-    section('Якоря для Глотка',
-      h('p', { class: 'small muted' }, 'Моменты дня, к которым привязана привычка.'),
-      anchorsForm(profile.anchors, (v) => save({ anchors: v }))),
+    section('Режим дня',
+      h('p', { class: 'small muted' }, 'Дела на утро, день и вечер меняются прямо на главном экране: кнопка «изменить» в каждом блоке.')),
+    section('Вода',
+      h('p', { class: 'small muted' }, 'Один стакан — 250 мл.'),
+      h('div', { class: 'row' }, minus, goalText, plus)),
     section('Дни Большого шейка',
       bigDaysForm(profile.bigDays, (v) => {
         const err = bigDaysError(v);

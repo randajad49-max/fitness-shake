@@ -1,5 +1,8 @@
 // Form blocks shared by onboarding and settings. Each calls onChange(newValue).
 import { h, choices, fill } from './dom.js';
+import { ANCHOR_GROUPS, ANCHOR_PRESETS } from '../data/routine.js';
+
+export { ANCHOR_GROUPS, ANCHOR_PRESETS };
 
 export const HEALTH_QUESTIONS = [
   ['joints', 'Болят суставы или спина (колени, бёдра, плечи, поясница)?'],
@@ -70,14 +73,6 @@ export function equipmentForm(equipment, onChange) {
   return h('div', { class: 'stack' }, chips, weightField);
 }
 
-// Moments to attach the daily Глоток to. None of them is right after a meal:
-// strength work on a full stomach is uncomfortable, before a meal is fine.
-export const ANCHOR_GROUPS = [
-  ['Утро', ['после умывания', 'пока варится утренний кофе', 'перед завтраком']],
-  ['День', ['перед обедом', 'в перерыве между делами']],
-  ['Вечер', ['когда пришла домой и переоделась', 'пока готовится ужин', 'перед вечерним душем']],
-];
-export const ANCHOR_PRESETS = ANCHOR_GROUPS.flatMap(([, labels]) => labels);
 const MAX_ANCHORS = 3;
 
 export function anchorsForm(anchors, onChange) {
@@ -88,7 +83,7 @@ export function anchorsForm(anchors, onChange) {
   const draw = () => {
     const full = list.length >= MAX_ANCHORS;
     fill(wrap,
-      ...ANCHOR_GROUPS.map(([title, labels]) => h('div', { class: 'stack', style: { gap: '8px' } },
+      ...ANCHOR_GROUPS.map(([, title, labels]) => h('div', { class: 'stack', style: { gap: '8px' } },
         h('p', { class: 'small muted', style: { fontWeight: 600 } }, title),
         choices(labels.map((label) => ({ value: label, label })), list.map((a) => a.label), (picked) => {
           const added = picked.filter((l) => !list.some((a) => a.label === l));

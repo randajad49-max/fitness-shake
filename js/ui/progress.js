@@ -1,6 +1,10 @@
 // Progress: streak, calendar, strength in numbers, totals (spec §4.7).
-import { h, add } from './dom.js';
+import { h, add, choices, toast, withLoading } from './dom.js';
 import { todayStr, addDays, weekday } from '../logic/dates.js';
+import { BODY_FIELDS, parseBodyForm, upsertBody, bodySeries, bodyChange } from '../logic/body.js';
+import { saveBody } from '../state.js';
+import { lineChart } from './chart.js';
+import { SAVE_ERROR } from './home/save.js';
 import { computeStreak, countedDays } from '../logic/streak.js';
 import { MAIN_PATTERNS, ladder } from '../data/exercises.js';
 import { daysWord } from './today.js';
@@ -23,11 +27,73 @@ export function strengthRows(progress, today) {
   }).filter(Boolean);
 }
 
+let bodyKey = null;
+const fmt = (n) => n.toLocaleString('ru-RU');
+
+function bodySection(ctx, today) {
+  const list = ctx.state.body;
+  const todays = list.find((e) => e.date === today) || {};
+  const inputs = {};
+  const error = h('p', { class: 'small error-text', role: 'alert' });
+  const fields = BODY_FIELDS.map(({ key, label, unit }) => {
+    inputs[key] = h('input', {
+      id: `body-${key}`, type: 'text', inputmode: 'decimal', autocomplete: 'off',
+      value: typeof todays[key] === 'number' ? fmt(todays[key]) : '',
+    });
+    inputs[key].addEventListener('input', () => { error.textContent = ''; });
+    return h('div', { class: 'field' }, h('label', { for: `body-${key}` }, `${label}, ${unit}`), inputs[key]);
+  });
+
+  const save = async (btn) => {
+    const r = parseBodyForm(Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value])));
+    if (!r.ok) { error.textContent = r.error; return; }
+    try {
+      await withLoading(btn, () => saveBody(upsertBody(list, today, r.entry)));
+    } catch (err) {
+      console.error(err);
+      toast(SAVE_ERROR);
+      return;
+    }
+    toast('Замеры сохранены');
+    ctx.refresh();
+  };
+
+  const withData = BODY_FIELDS.filter((f) => bodySeries(list, f.key).length > 0);
+  if (!withData.some((f) => f.key === bodyKey)) bodyKey = withData[0]?.key || null;
+  const field = BODY_FIELDS.find((f) => f.key === bodyKey);
+  const series = field ? bodySeries(list, field.key) : [];
+  const change = bodyChange(series);
+  const changeText = () => {
+    if (!change) return 'Добавь ещё одну запись, чтобы увидеть изменения';
+    const since = `${change.since.slice(8)}.${change.since.slice(5, 7)}`;
+    if (change.delta === 0) return `Без изменений с ${since}`;
+    return `${change.delta > 0 ? '+' : '−'}${fmt(Math.abs(change.delta))} ${field.unit} с ${since}`;
+  };
+
+  return h('section', { class: 'card card-line stack' },
+    h('h2', {}, 'Тело'),
+    h('p', { class: 'small muted' }, 'Запись на сегодня. Любое поле можно оставить пустым.'),
+    h('div', { class: 'body-grid' }, fields),
+    error,
+    h('button', { class: 'btn btn-yellow btn-block', type: 'button', onclick: (e) => save(e.currentTarget) }, 'Сохранить замеры'),
+    field ? h('div', { class: 'stack' },
+      withData.length > 1
+        ? choices(withData.map((f) => ({ value: f.key, label: f.label })), bodyKey, (v) => { bodyKey = v; ctx.refresh(); })
+        : h('h3', {}, field.label),
+      lineChart(series, { unit: field.unit, label: field.label }),
+      h('p', { style: { fontWeight: 700 } }, changeText()),
+      h('div', { class: 'stack', style: { gap: '4px' } },
+        h('p', { class: 'small muted', style: { fontWeight: 600 } }, 'Последние записи'),
+        [...series].reverse().slice(0, 5).map((p) => h('div', { class: 'list-row small' },
+          h('span', {}, `${p.date.slice(8)}.${p.date.slice(5, 7)}`), h('span', {}, `${fmt(p.value)} ${field.unit}`))))) : null,
+  );
+}
+
 export function render(root, ctx) {
-  const { sessions, progress } = ctx.state;
+  const { sessions, progress, days } = ctx.state;
   const today = todayStr();
-  const streak = computeStreak(sessions, today);
-  const counted = countedDays(sessions);
+  const streak = computeStreak(sessions, today, days);
+  const counted = countedDays(sessions, days);
   const bigDays = new Set(sessions.filter((s) => s.type === 'big' && s.completedRatio >= 0.8).map((s) => s.date));
   const minutes = Math.round(sessions.reduce((sum, s) => sum + (s.durationSec || 0), 0) / 60);
 
@@ -69,5 +135,6 @@ export function render(root, ctx) {
           r.then && r.then !== r.now ? h('p', { class: 'small muted' }, `Было ${r.since.split('-').reverse().slice(0, 2).join('.')}: ${r.then}`) : null))
         : h('p', { class: 'muted' }, 'Цифры появятся после первых тренировок.'),
     ),
+    bodySection(ctx, today),
   );
 }

@@ -2,6 +2,7 @@
 import { h, add } from './dom.js';
 import { healthForm, equipmentForm, anchorsForm, bigDaysForm, bigDaysError, SAFETY_TEXT } from './forms.js';
 import { saveProfile } from '../state.js';
+import { anchorsToRoutine } from '../logic/routine.js';
 import { canInstall, promptInstall, isStandalone } from './install.js';
 
 const TOTAL = 7;
@@ -61,8 +62,8 @@ export function render(root, ctx) {
       nav('Дальше', () => (draft.equipment.dumbbells.length === 0 && root.querySelector('#weights')?.offsetParent ? 'Напиши вес гантелей или сними отметку «Гантели»' : '')),
     ],
     () => [
-      h('h2', {}, 'К чему привяжем Глоток?'),
-      h('p', { class: 'muted' }, 'Привычка лучше цепляется за то, что ты и так делаешь каждый день. Выбери от 1 до 3 моментов: свой тоже можно добавить.'),
+      h('h2', {}, 'Когда удобно делать Глоток?'),
+      h('p', { class: 'muted' }, 'Выбери от 1 до 3 моментов. Они станут частью твоего режима дня, а остальные дела ты добавишь на главном экране.'),
       anchorsForm(draft.anchors, (v) => { draft.anchors = v; if (v.length) errorEl.textContent = ''; }),
       nav('Дальше', () => (draft.anchors.length ? '' : 'Выбери хотя бы один момент дня')),
     ],
@@ -84,7 +85,7 @@ export function render(root, ctx) {
         ),
       h('div', { class: 'card stack' },
         h('h3', {}, 'Напоминания'),
-        h('p', { class: 'small' }, 'Напоминания подключим на следующем этапе. Твои якоря уже сохранены.'),
+        h('p', { class: 'small' }, 'Напоминания подключим на следующем этапе. Твой режим уже сохранён.'),
       ),
       nav(),
     ],
@@ -109,7 +110,7 @@ export function render(root, ctx) {
 }
 
 async function finish() {
-  await saveProfile({ ...draft, onboarded: true });
+  await saveProfile({ ...draft, routine: anchorsToRoutine(draft.anchors), onboarded: true });
   step = 0;
   draft = null;
 }

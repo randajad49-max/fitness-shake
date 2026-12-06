@@ -87,7 +87,7 @@ export function render(root, ctx) {
           type, version, mode, profile, progress: ctx.state.progress, restr,
           focusIdx: ctx.state.meta.focusIdx, recent: ctx.state.meta.recent,
         });
-        ctx.go('player', { session, restr });
+        ctx.go('player', { session, restr, routineId: ctx.params.routineId });
       },
     }, 'Начать'),
   );

@@ -4,12 +4,20 @@ import { diffDays } from './dates.js';
 export const COUNT_RATIO = 0.8;
 export const MILESTONES = [7, 21, 30, 66, 100];
 
-export function countedDays(sessions) {
-  return new Set(sessions.filter((s) => s.completedRatio >= COUNT_RATIO).map((s) => s.date));
+/** Dates with at least one activity she marked by hand (walk, yoga…). */
+export function activityDates(days = {}) {
+  return new Set(Object.entries(days).filter(([, d]) => d?.activities?.length > 0).map(([date]) => date));
 }
 
-export function computeStreak(sessions, today) {
-  const days = [...countedDays(sessions)].filter((d) => d <= today).sort();
+/** A day counts with a workout done for 80% or more, or with any activity marked by hand. */
+export function countedDays(sessions, days = {}) {
+  const set = new Set(sessions.filter((s) => s.completedRatio >= COUNT_RATIO).map((s) => s.date));
+  for (const d of activityDates(days)) set.add(d);
+  return set;
+}
+
+export function computeStreak(sessions, today, dayRecords = {}) {
+  const days = [...countedDays(sessions, dayRecords)].filter((d) => d <= today).sort();
   let best = 0;
   let run = 0;
   for (let i = 0; i < days.length; i++) {
