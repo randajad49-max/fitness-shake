@@ -61,7 +61,7 @@ export function render(root, ctx) {
   add(root, 
     h('h1', {}, 'Настройки'),
     section('Режим дня',
-      h('p', { class: 'small muted' }, 'Дела на утро, день и вечер меняются прямо на главном экране: кнопка «изменить» в каждом блоке.')),
+      h('p', { class: 'small muted' }, 'Дела на утро, день и вечер меняются на главном экране: кнопка «Мой режим» над режимом дня.')),
     section('Вода',
       h('p', { class: 'small muted' }, 'Один стакан — 250 мл.'),
       h('div', { class: 'row' }, minus, goalText, plus)),
