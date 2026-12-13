@@ -75,7 +75,7 @@ function bodySection(ctx, today) {
     h('p', { class: 'small muted' }, 'Запись на сегодня. Любое поле можно оставить пустым.'),
     h('div', { class: 'body-grid' }, fields),
     error,
-    h('button', { class: 'btn btn-yellow btn-block', type: 'button', onclick: (e) => save(e.currentTarget) }, 'Сохранить замеры'),
+    h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: (e) => save(e.currentTarget) }, 'Сохранить замеры'),
     field ? h('div', { class: 'stack' },
       withData.length > 1
         ? choices(withData.map((f) => ({ value: f.key, label: f.label })), bodyKey, (v) => { bodyKey = v; ctx.refresh(); })
@@ -124,7 +124,7 @@ export function render(root, ctx) {
       h('div', { class: 'cal' }, ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d) => h('span', { class: 'wd' }, d)), cells),
       h('div', { class: 'row small muted', style: { gap: '16px' } },
         h('span', { class: 'row', style: { gap: '4px' } }, h('span', { class: 'dot on', style: { width: '12px', height: '12px' } }), 'день засчитан'),
-        h('span', { class: 'row', style: { gap: '4px' } }, h('span', { class: 'dot', style: { width: '12px', height: '12px', background: 'var(--yellow)' } }), 'Большой шейк')),
+        h('span', { class: 'row', style: { gap: '4px' } }, h('span', { class: 'dot', style: { width: '12px', height: '12px', background: 'var(--berry-deep)' } }), 'Большой шейк')),
     ),
     h('div', { class: 'stack' },
       h('h2', {}, 'Рост силы'),

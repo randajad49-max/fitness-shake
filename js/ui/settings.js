@@ -35,7 +35,7 @@ export function render(root, ctx) {
   };
 
   const section = (title, ...body) => h('section', { class: 'card card-line stack' }, h('h3', {}, title), ...body);
-  const daysError = h('p', { class: 'small', style: { color: 'var(--raspberry)' }, role: 'alert' });
+  const daysError = h('p', { class: 'small', style: { color: 'var(--berry-text)' }, role: 'alert' });
 
   const toggle = (label, key) => h('label', { class: 'toggle-row' },
     h('span', {}, label),
@@ -80,7 +80,7 @@ export function render(root, ctx) {
       h('p', { class: 'small muted' }, ctx.state.meta.lastBackupAt
         ? `Последняя копия: ${new Date(ctx.state.meta.lastBackupAt).toLocaleDateString('ru-RU')}`
         : 'Копию ещё не сохраняли. Она пригодится при смене телефона.'),
-      h('button', { class: 'btn btn-yellow btn-block', type: 'button', onclick: (e) => withLoading(e.currentTarget, () => download(ctx)) }, 'Сохранить копию'),
+      h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: (e) => withLoading(e.currentTarget, () => download(ctx)) }, 'Сохранить копию'),
       h('button', { class: 'btn btn-ghost btn-block', type: 'button', onclick: () => fileInput.click() }, 'Восстановить из копии'),
       fileInput),
     section('Безопасность', h('p', { class: 'small' }, SAFETY_TEXT)),

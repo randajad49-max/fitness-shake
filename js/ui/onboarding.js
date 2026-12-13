@@ -4,6 +4,7 @@ import { healthForm, equipmentForm, anchorsForm, bigDaysForm, bigDaysError, SAFE
 import { saveProfile } from '../state.js';
 import { anchorsToRoutine } from '../logic/routine.js';
 import { canInstall, promptInstall, isStandalone } from './install.js';
+import { shakeArt } from './art.js';
 
 const TOTAL = 7;
 let step = 0;
@@ -14,7 +15,7 @@ export function render(root, ctx) {
   const rerender = () => ctx.refresh();
   const next = () => { step = Math.min(step + 1, TOTAL - 1); rerender(); };
   const back = () => { step = Math.max(step - 1, 0); rerender(); };
-  const errorEl = h('p', { class: 'small', style: { color: 'var(--raspberry)' }, role: 'alert' });
+  const errorEl = h('p', { class: 'small', style: { color: 'var(--berry-text)' }, role: 'alert' });
 
   const nav = (label = 'Дальше', validate = () => '') => h('div', { class: 'stack' },
     errorEl,
@@ -80,7 +81,7 @@ export function render(root, ctx) {
         : h('div', { class: 'stack' },
           h('p', {}, 'Так приложение откроется одним касанием и будет работать без интернета.'),
           canInstall()
-            ? h('button', { class: 'btn btn-yellow btn-block', type: 'button', onclick: async (e) => { e.target.disabled = true; await promptInstall(); rerender(); } }, 'Добавить на главный экран')
+            ? h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: async (e) => { e.target.disabled = true; await promptInstall(); rerender(); } }, 'Добавить на главный экран')
             : h('p', { class: 'muted small' }, 'Открой меню браузера (три точки справа вверху) и выбери «Добавить на главный экран» или «Установить приложение».'),
         ),
       h('div', { class: 'card stack' },
@@ -91,9 +92,9 @@ export function render(root, ctx) {
     ],
     () => [
       h('div', { class: 'celebrate' },
-        h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '🥤'),
-        h('h1', {}, 'Всё готово!'),
-        h('p', { class: 'muted', style: { marginTop: '8px' } }, 'Самое время сделать первый Глоток — всего 5 минут.'),
+        h('span', { html: shakeArt('art small'), style: { display: 'contents' } }),
+        h('h1', { class: 'mid' }, 'Всё готово!'),
+        h('p', { class: 'muted strong' }, 'Самое время сделать первый Глоток — всего 5 минут.'),
       ),
       h('button', {
         class: 'btn btn-primary btn-block btn-lg', type: 'button',

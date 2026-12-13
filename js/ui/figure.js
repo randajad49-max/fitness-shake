@@ -1,12 +1,12 @@
 // Renders an exercise as an SVG stick figure with two alternating frames.
 import { POSES, GROUND } from '../data/poses.js';
 
-const INK = '#1a1a1a';
-const FAR = '#A3A3A8';
-const RASPBERRY = '#E0245E';
-const MINT = '#3DDC97';
-const YELLOW = '#FFD43B';
-const PROP = '#C9C9CF';
+const INK = '#2A1420';
+const FAR = '#D98AA2';
+const BERRY = '#E01F5A';
+const BAND = '#8E1040';
+const MAT = '#FFB3C6';
+const PROP = '#D9A0B3';
 
 const f = (n) => Math.round(n * 10) / 10;
 const line = (a, b, color, w = 4.5) => `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -52,7 +52,7 @@ function dumbbell(at, vertical = false) {
   const [x, y] = at;
   const w = vertical ? 4 : 9;
   const h = vertical ? 9 : 4;
-  return `<rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${w}" height="${h}" rx="1.5" fill="${RASPBERRY}"/>`;
+  return `<rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${w}" height="${h}" rx="1.5" fill="${BERRY}"/>`;
 }
 
 function movingProps(p, props) {
@@ -61,10 +61,10 @@ function movingProps(p, props) {
     if (prop === 'dumbbellHands') out.push(dumbbell(p.lHand), dumbbell(p.rHand));
     if (prop === 'dumbbellChest') out.push(dumbbell([(p.lHand[0] + p.rHand[0]) / 2 + 2, (p.lHand[1] + p.rHand[1]) / 2], true));
     if (prop === 'dumbbellHip') out.push(dumbbell([p.hip[0] + 3, p.hip[1] - 4]));
-    if (prop === 'band') out.push(line(p.rHand, p.rFoot, MINT, 2.5));
-    if (prop === 'bandHands') out.push(line([p.rHand[0], p.rHand[1] - 3], [p.rHand[0], p.rHand[1] + 3], MINT, 3), line(p.lHand, p.rHand, MINT, 2.5));
-    if (prop === 'bandAnchor') out.push(line(p.rHand, [2, p.rHand[1]], MINT, 2.5));
-    if (prop === 'miniBand') out.push(`<ellipse cx="${f((p.lKnee[0] + p.rKnee[0]) / 2)}" cy="${f((p.lKnee[1] + p.rKnee[1]) / 2)}" rx="4" ry="3" fill="none" stroke="${MINT}" stroke-width="2.5"/>`);
+    if (prop === 'band') out.push(line(p.rHand, p.rFoot, BAND, 2.5));
+    if (prop === 'bandHands') out.push(line([p.rHand[0], p.rHand[1] - 3], [p.rHand[0], p.rHand[1] + 3], BAND, 3), line(p.lHand, p.rHand, BAND, 2.5));
+    if (prop === 'bandAnchor') out.push(line(p.rHand, [2, p.rHand[1]], BAND, 2.5));
+    if (prop === 'miniBand') out.push(`<ellipse cx="${f((p.lKnee[0] + p.rKnee[0]) / 2)}" cy="${f((p.lKnee[1] + p.rKnee[1]) / 2)}" rx="4" ry="3" fill="none" stroke="${BAND}" stroke-width="2.5"/>`);
   }
   return out.join('');
 }
@@ -76,7 +76,7 @@ function staticProps(a, b, props) {
     if (prop === 'mat') {
       const x1 = Math.max(0, Math.min(...xs) - 4);
       const x2 = Math.min(100, Math.max(...xs) + 4);
-      out.push(`<rect x="${f(x1)}" y="${GROUND - 1}" width="${f(x2 - x1)}" height="4" rx="2" fill="${YELLOW}"/>`);
+      out.push(`<rect x="${f(x1)}" y="${GROUND - 1}" width="${f(x2 - x1)}" height="4" rx="2" fill="${MAT}"/>`);
     }
     if (prop === 'wall') {
       const x = a.wallBack

@@ -105,7 +105,7 @@ export function anchorsForm(anchors, onChange) {
   };
   const customAdder = () => {
     const input = h('input', { type: 'text', placeholder: 'свой вариант, например «после прогулки с собакой»', maxlength: '60', 'aria-label': 'Свой момент' });
-    const error = h('p', { class: 'small', style: { color: 'var(--raspberry)' }, role: 'alert' });
+    const error = h('p', { class: 'small', style: { color: 'var(--berry-text)' }, role: 'alert' });
     const addCustom = () => {
       const label = input.value.trim();
       if (!label) { error.textContent = 'Напиши, после чего или перед чем будешь делать Глоток'; input.focus(); return; }

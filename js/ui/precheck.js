@@ -31,7 +31,7 @@ export function render(root, ctx) {
   let manualVersion = null;
 
   const result = h('div', { class: 'card card-yellow stack' });
-  const errorEl = h('p', { class: 'small', style: { color: 'var(--raspberry)' }, role: 'alert' });
+  const errorEl = h('p', { class: 'small', style: { color: 'var(--berry-text)' }, role: 'alert' });
 
   const current = () => {
     const pick = pickVersion(check);

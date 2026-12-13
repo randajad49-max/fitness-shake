@@ -31,9 +31,9 @@ export function activitiesCard(ctx, day, sessionsToday) {
 
   return h('div', { class: 'card card-line stack' },
     h('div', { class: 'row-between' },
-      h('h3', {}, '🏃 Занятия'),
+      h('h3', {}, 'Занятия'),
       empty ? null : h('span', { class: 'chip' }, `Всего ${total} мин`)),
-    empty ? h('p', { class: 'muted' }, 'Пока ничего — любое движение засчитает день') : h('div', {}, rows),
+    empty ? h('p', { class: 'muted' }, 'Пока ничего. Любое движение засчитает день.') : h('div', {}, rows),
     panelOpen
       ? addPanel(ctx)
       : h('button', { class: 'btn btn-ghost btn-block', type: 'button', onclick: () => { panelOpen = true; ctx.refresh(); } }, '+ занятие'),

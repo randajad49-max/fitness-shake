@@ -17,11 +17,11 @@ export function feelCard(ctx, day) {
     h('p', { class: 'small muted', style: { fontWeight: 600 } }, title),
     h('div', { class: 'choices equal', role: 'group', 'aria-label': title },
       FEEL_OPTIONS.map((o) => h('button', {
-        type: 'button', class: 'choice face',
+        type: 'button', class: 'choice',
         'aria-pressed': String(feel[key] === o.value), 'aria-label': `${title}: ${o.label}`,
         // A second tap on the chosen face clears it.
         onclick: () => updateDay(ctx, todayStr(), (d) => setFeel(d, { [key]: d.feel?.[key] === o.value ? null : o.value })),
-      }, o.face))));
+      }, o.label))));
 
   const note = h('textarea', { maxlength: '200', rows: '3', placeholder: 'Пара слов о дне, если хочется', 'aria-label': 'Заметка о дне' });
   note.value = draft && draft.date === today ? draft.text : (feel.note || '');

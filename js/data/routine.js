@@ -1,9 +1,9 @@
 // Daily routine: parts of the day, suggestions, activity kinds, water constants.
 
 export const PARTS = [
-  { id: 'morning', title: 'Утро', emoji: '🌅' },
-  { id: 'day', title: 'День', emoji: '☀️' },
-  { id: 'evening', title: 'Вечер', emoji: '🌙' },
+  { id: 'morning', title: 'Утро' },
+  { id: 'day', title: 'День' },
+  { id: 'evening', title: 'Вечер' },
 ];
 
 // Moments to attach the daily Глоток to. None of them is right after a meal:
@@ -32,7 +32,7 @@ export const WATER_MAX_GOAL = 16;
 export const GLASS_ML = 250;
 
 export const FEEL_OPTIONS = [
-  { value: 'bad', face: '😣', label: 'плохо' },
-  { value: 'meh', face: '😐', label: 'так себе' },
-  { value: 'good', face: '😊', label: 'хорошо' },
+  { value: 'bad', label: 'плохо' },
+  { value: 'meh', label: 'так себе' },
+  { value: 'good', label: 'хорошо' },
 ];

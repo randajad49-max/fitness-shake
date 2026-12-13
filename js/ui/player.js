@@ -6,7 +6,8 @@ import { pickExercise } from '../logic/builder.js';
 import { createEngine } from '../player/engine.js';
 import { configure, say, buzz, beep, stopVoice } from '../player/voice.js';
 import { keepAwake, release } from '../player/wake.js';
-import { SESSION_INFO } from './today.js';
+import { SESSION_INFO, plural } from './today.js';
+import { PLAY, PAUSE } from './art.js';
 import { addSession } from '../state.js';
 import { todayStr } from '../logic/dates.js';
 
@@ -144,7 +145,11 @@ export function render(root, ctx) {
 
   function drawTick() {
     const st = engine.state();
-    if (timerEl && st.step?.sec) timerEl.textContent = formatTime(st.remaining);
+    if (timerEl && st.step?.sec) {
+      timerEl.querySelectorAll('.n').forEach((el) => { el.textContent = formatTime(st.remaining); });
+      timerEl.querySelectorAll('.u').forEach((el) => { el.textContent = timeUnit(st.remaining); });
+      timerEl.querySelector('.liquid').style.height = levelOf(st.remaining, st.step.sec);
+    }
     if (barEl) barEl.style.width = `${Math.round(st.completedRatio * 100)}%`;
   }
 
@@ -166,12 +171,19 @@ export function render(root, ctx) {
     else if (!isRest && s.rounds > 1) meta = `Круг ${s.round} из ${s.rounds}`;
     if (!isRest && ex.cues.some((c) => c.includes('каждую'))) meta += meta ? ' · на каждую сторону' : 'На каждую сторону';
 
-    timerEl = s.sec ? h('div', { class: 'timer', 'aria-live': 'off' }, formatTime(st.remaining)) : null;
+    // What comes next: a rest or another exercise (a rest already names its next exercise).
+    const next = steps[st.idx + 1];
+    let nextText = '';
+    if (isRest) nextText = ex ? `Дальше: ${ex.name}` : '';
+    else if (next?.kind === 'rest') nextText = `Дальше: отдых ${next.sec} ${plural(next.sec, 'секунда', 'секунды', 'секунд')}`;
+    else if (next?.exId && next.exId !== s.exId) nextText = `Дальше: ${byId(next.exId)?.name || ''}`;
+
+    timerEl = s.sec ? glassTimer(st.remaining, s.sec) : null;
     barEl = h('span', { style: { width: `${Math.round(st.completedRatio * 100)}%` } });
 
     fill(view, 
       h('div', { class: 'row-between' },
-        h('p', { class: 'small', style: { fontWeight: 700 } }, `${SESSION_INFO[session.type].title} · ${Math.min(workDone + (s.kind === 'work' ? 1 : 0), workCount)} из ${workCount}`),
+        h('p', { style: { fontWeight: 900, fontSize: '17px' } }, `${SESSION_INFO[session.type].title}, ${Math.min(workDone + (s.kind === 'work' ? 1 : 0), workCount)} из ${workCount}`),
         h('button', {
           class: 'btn btn-ghost', type: 'button', style: { minHeight: '40px', padding: '8px 16px' },
           onclick: () => {
@@ -183,19 +195,23 @@ export function render(root, ctx) {
       h('div', { class: 'progress-bar' }, barEl),
       rateCard(),
       h('div', { class: `player-figure${isRest ? ' rest' : ''}`, html: ex ? figureSVG(ex, { animate: !isRest }) : '' }),
-      h('div', { class: 'stack', style: { gap: '4px' } },
-        h('h2', {}, title),
-        isRest && ex ? h('p', { class: 'muted' }, `Дальше: ${ex.name}`) : meta ? h('p', { class: 'muted' }, meta) : null,
+      h('div', { class: 'player-head' },
+        h('div', { class: 'stack grow', style: { gap: '4px' } },
+          h('h2', {}, title),
+          meta ? h('p', { class: 'muted' }, meta) : null,
+          nextText ? h('p', { class: 'muted' }, nextText) : null,
+        ),
+        timerEl,
       ),
-      timerEl,
       !s.sec ? h('button', { class: 'btn btn-primary btn-block btn-lg', type: 'button', onclick: () => engine.done() }, 'Готово') : null,
       !isRest && ex ? h('ul', { class: 'cues' }, [...ex.cues, ...extraCues(ex)].map((c) => h('li', {}, c))) : null,
       h('div', { class: 'player-controls' },
-        h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { const p = engine.state().paused; if (p) engine.resume(); else engine.pause(); draw(); } }, st.paused ? 'Дальше' : 'Пауза'),
+        h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { const p = engine.state().paused; if (p) engine.resume(); else engine.pause(); draw(); } },
+          h('span', { html: st.paused ? PLAY : PAUSE, style: { display: 'contents' } }), st.paused ? 'Дальше' : 'Пауза'),
         h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { skipping = true; engine.skip(); skipping = false; } }, 'Пропустить'),
         h('button', { class: 'btn btn-ghost', type: 'button', disabled: s.kind !== 'work', onclick: replaceCurrent }, 'Заменить'),
       ),
-      h('button', { class: 'btn btn-ghost btn-block', type: 'button', style: { color: 'var(--raspberry)' }, onclick: stopScreen }, 'Мне нехорошо'),
+      h('button', { class: 'btn-text danger', type: 'button', onclick: stopScreen }, 'Мне нехорошо'),
     );
   }
 
@@ -214,6 +230,24 @@ export function render(root, ctx) {
       }).then(() => toast('Тренировка прервана. То, что успела, сохранено'), () => toast('Не получилось сохранить тренировку'));
     }
   };
+}
+
+/** A glass that empties as the seconds run out; the white copy of the number shows over the juice. */
+function glassTimer(remaining, total) {
+  const face = (hidden) => h('span', { class: 'face', 'aria-hidden': hidden ? 'true' : null },
+    h('span', { class: 'n' }, formatTime(remaining)),
+    h('span', { class: 'u' }, timeUnit(remaining)));
+  return h('div', { class: 'glass-timer', role: 'timer' },
+    face(false),
+    h('span', { class: 'liquid', style: { height: levelOf(remaining, total) } }, face(true)));
+}
+
+const levelOf = (remaining, total) => `${Math.max(0, Math.min(100, (remaining / total) * 100))}%`;
+
+function timeUnit(sec) {
+  if (sec >= 60) return '';
+  const n = Math.max(0, Math.ceil(sec));
+  return plural(n, 'секунда', 'секунды', 'секунд');
 }
 
 function formatTime(sec) {

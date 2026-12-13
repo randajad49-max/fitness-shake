@@ -9,7 +9,8 @@ import { todayStr } from '../logic/dates.js';
 import { getDay, putDay, markWorkoutDone } from '../logic/days.js';
 import { addSession, saveProgress, saveMeta, saveDays } from '../state.js';
 import { PHRASES } from '../data/phrases.js';
-import { daysWord } from './today.js';
+import { daysWord, plural } from './today.js';
+import { shakeArt, halfGlassArt, CHECK } from './art.js';
 
 const MILESTONE_TEXT = {
   7: 'Неделя подряд! Первая настоящая серия.',
@@ -111,9 +112,9 @@ export function render(root, ctx) {
   if (!counted) {
     add(root, 
       h('div', { class: 'celebrate' },
-        h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '💛'),
-        h('h1', {}, 'Это тоже польза'),
-        h('p', { class: 'muted', style: { marginTop: '8px' } }, `Ты позанималась ${minutes} мин. Чтобы день засчитался, хватит одного Глотка до конца.`)),
+        h('span', { html: halfGlassArt(), style: { display: 'contents' } }),
+        h('h1', { class: 'mid' }, 'Это тоже польза'),
+        h('p', { class: 'muted strong' }, `Ты позанималась ${minutes} мин. Чтобы день засчитался, хватит одного Глотка до конца.`)),
       h('button', { class: 'btn btn-primary btn-block btn-lg', type: 'button', onclick: () => ctx.go('precheck', { type: 'sip' }) }, 'Сделать Глоток'),
       h('button', { class: 'btn btn-ghost btn-block', type: 'button', onclick: () => ctx.go('today') }, 'На главную'),
     );
@@ -145,13 +146,15 @@ export function render(root, ctx) {
 
   add(root, 
     h('div', { class: 'celebrate' },
-      h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '🎉'),
+      h('span', { html: shakeArt(), style: { display: 'contents' } }),
       h('h1', {}, 'Готово!'),
-      h('p', { style: { marginTop: '8px', fontWeight: 700 } }, 'День засчитан ✓'),
-      h('p', { class: 'muted' }, `Серия: ${p.streak} ${daysWord(p.streak)} · ${minutes} мин`)),
+      h('p', { class: 'counted-pill' }, h('span', { class: 'tick', html: CHECK }), 'День засчитан')),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('span', { class: 'n' }, String(p.streak)), h('span', { class: 'u' }, `${daysWord(p.streak)} подряд`)),
+      h('div', { class: 'stat' }, h('span', { class: 'n' }, String(minutes)), h('span', { class: 'u' }, plural(minutes, 'минута', 'минуты', 'минут')))),
     p.milestone ? h('div', { class: 'card card-yellow stack' }, h('h3', {}, `${p.milestone} ${daysWord(p.milestone)}!`), h('p', {}, MILESTONE_TEXT[p.milestone])) : null,
     ...eventCards,
-    h('div', { class: 'card' }, phrase.text),
+    h('p', { class: 'quote-bubble' }, phrase.text),
     h('button', { class: 'btn btn-primary btn-block btn-lg', type: 'button', onclick: () => ctx.go('today') }, 'На главную'),
   );
 }

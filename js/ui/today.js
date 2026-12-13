@@ -11,6 +11,7 @@ import { routineBlocks } from './home/routine.js';
 import { phraseForDate } from '../logic/phrase.js';
 import { restrictions } from '../logic/health.js';
 import { PHRASES, KIND_LABEL } from '../data/phrases.js';
+import { VESSELS, STREAK_DROP, BLOB } from './art.js';
 
 export const SESSION_INFO = {
   sip: { title: 'Глоток', min: '5 мин', desc: 'Короткий перекус для мышц' },
@@ -25,15 +26,18 @@ export function streakTitle({ current, best }) {
   return 'Серия начнётся сегодня';
 }
 
-export function daysWord(n) {
+/** Russian plural: plural(5, 'день', 'дня', 'дней') → 'дней'. */
+export function plural(n, one, few, many) {
   const m10 = n % 10;
   const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return 'день';
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
-  return 'дней';
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
 }
 
-const FACE = Object.fromEntries(FEEL_OPTIONS.map((o) => [o.value, o.face]));
+export const daysWord = (n) => plural(n, 'день', 'дня', 'дней');
+
+const FEEL_LABEL = Object.fromEntries(FEEL_OPTIONS.map((o) => [o.value, o.label]));
 const minutesOf = (s) => Math.max(1, Math.round((s.durationSec || 0) / 60));
 
 /** Counted workouts of one date as rows for the trackers. */
@@ -52,14 +56,14 @@ function dayDetails(state, date) {
   const label = new Date(`${date}T12:00:00`).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   const feel = day.feel;
   return h('div', { class: 'card stack', style: { gap: '4px' } },
-    h('p', { style: { fontWeight: 700 } }, label.charAt(0).toUpperCase() + label.slice(1)),
-    h('p', {}, `💧 Вода: ${day.water} из ${goal}`),
-    h('p', {}, `🏃 ${moves.length ? moves.join(', ') : 'Занятий не отмечено'}`),
-    rp.total ? h('p', {}, `✅ Режим: ${rp.done} из ${rp.total}`) : null,
+    h('p', { style: { fontWeight: 800 } }, label.charAt(0).toUpperCase() + label.slice(1)),
+    h('p', {}, `Вода: ${day.water} из ${goal}`),
+    h('p', {}, moves.length ? `Занятия: ${moves.join(', ')}` : 'Занятий не отмечено'),
+    rp.total ? h('p', {}, `Режим: ${rp.done} из ${rp.total}`) : null,
     feel && (feel.energy || feel.mood) ? h('p', {}, [
-      feel.energy ? `Энергия ${FACE[feel.energy]}` : null,
-      feel.mood ? `Настроение ${FACE[feel.mood]}` : null,
-    ].filter(Boolean).join(' · ')) : null,
+      feel.energy ? `Энергия: ${FEEL_LABEL[feel.energy]}` : null,
+      feel.mood ? `Настроение: ${FEEL_LABEL[feel.mood]}` : null,
+    ].filter(Boolean).join(', ')) : null,
     feel?.note ? h('p', { class: 'small muted' }, `«${feel.note}»`) : null,
   );
 }
@@ -76,26 +80,36 @@ export function render(root, ctx) {
   const phrase = phraseForDate(today, PHRASES);
   const dateLabel = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  const order = isBigDay && !bigDoneToday ? ['big', 'sip', 'glass'] : ['sip', 'glass', 'big'];
-  const sessionBtn = (type, featured) => h('button', {
-    class: `session-btn${featured ? ' featured' : ''}`, type: 'button',
-    onclick: () => ctx.go('precheck', { type }),
-  },
-  h('span', { class: 'stack', style: { gap: '2px' } },
-    h('span', { class: 'title' }, SESSION_INFO[type].title),
-    h('span', { class: 'small', style: { opacity: 0.8 } }, SESSION_INFO[type].desc)),
-  h('span', { class: 'chip', style: { background: featured ? '#fff' : 'var(--bg)' } }, SESSION_INFO[type].min));
+  // The three vessels keep their order (small to tall); on a big day the tall one is coloured in.
+  const featured = isBigDay && !bigDoneToday ? 'big' : 'sip';
+  const vessel = (type) => {
+    const info = SESSION_INFO[type];
+    return h('button', {
+      class: `vessel${type === featured ? ' featured' : ''}`, type: 'button',
+      'aria-label': `${info.title}, ${info.min}: ${info.desc}`,
+      onclick: () => ctx.go('precheck', { type }),
+    },
+    h('span', { class: 'art', html: VESSELS[type] }),
+    h('span', { class: 'title' }, info.title),
+    h('span', { class: 'chip' }, info.min));
+  };
 
   const needBackup = sessions.length >= 5 && (!meta.lastBackupAt || diffDays(meta.lastBackupAt.slice(0, 10), today) >= 30);
   const marks = weekMarks(today, { sessions, days, routine: profile.routine, waterGoal: profile.waterGoal });
+  const n = streak.current;
 
   add(root,
-    h('div', { class: 'stack', style: { gap: '4px' } },
-      h('p', { class: 'small muted' }, dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)),
-      h('div', { class: 'row-between' },
+    h('header', { class: 'hello' },
+      h('span', { class: 'hello-blob', 'aria-hidden': 'true', html: BLOB }),
+      h('div', { class: 'stack', style: { gap: '4px' } },
+        h('p', { class: 'date' }, dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)),
         h('h1', {}, streak.countedToday ? 'Ты сегодня молодец' : 'Привет!'),
-        streak.current ? h('span', { class: 'chip chip-yellow' }, `🔥 ${streak.current} ${daysWord(streak.current)}`) : null),
-      h('p', { class: 'muted' }, streak.countedToday ? 'День засчитан ✓' : 'Один Глоток или любое занятие — и день засчитан'),
+        h('p', { class: 'lead' }, streak.countedToday ? 'День засчитан ✓' : 'Один Глоток или любое занятие, и день засчитан')),
+      n ? h('div', { class: 'streak-drop', role: 'img', 'aria-label': `Серия: ${n} ${daysWord(n)} подряд` },
+        h('span', { html: STREAK_DROP }),
+        h('span', { class: 'in', 'aria-hidden': 'true' },
+          h('span', { class: 'n' }, String(n)),
+          h('span', { class: 'u' }, `${daysWord(n)} подряд`))) : null,
     ),
     restr.doctorWarning ? h('div', { class: 'card card-pink small' },
       restr.lightOnly
@@ -109,21 +123,21 @@ export function render(root, ctx) {
     ),
     h('section', { class: 'stack' },
       h('h2', {}, 'Тренировки'),
-      order.map((t, i) => sessionBtn(t, i === 0)),
+      h('div', { class: 'vessels' }, ['sip', 'glass', 'big'].map(vessel)),
       bigDoneToday && isBigDay ? h('p', { class: 'small muted' }, 'Большой шейк сегодня уже сделан. Мышцам пора отдыхать и расти.') : null,
     ),
     routineBlocks(ctx, day),
-    weekCard(ctx, marks, streak.last7, {
+    weekCard(ctx, marks, {
       title: streakTitle(streak),
       note: streak.current < 66
         ? 'Один пропуск не прерывает серию. Привычка складывается в среднем за 66 дней.'
         : 'Больше 66 дней — привычка уже твоя. Так держать!',
     }, (date) => dayDetails(ctx.state, date)),
-    h('div', { class: 'card stack' },
-      h('p', { class: 'small muted', style: { fontWeight: 700 } }, KIND_LABEL[phrase.kind]),
-      h('p', {}, phrase.text),
+    h('section', { class: 'phrase stack' },
+      h('p', { class: 'kind' }, KIND_LABEL[phrase.kind]),
+      h('p', { class: 'text' }, phrase.text),
     ),
-    needBackup ? h('button', { class: 'card card-line row-between', type: 'button', style: { border: '1px solid var(--line)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }, onclick: () => ctx.go('settings') },
+    needBackup ? h('button', { class: 'card row-between backup-link', type: 'button', onclick: () => ctx.go('settings') },
       h('span', {}, 'Сохрани копию прогресса на случай смены телефона'), h('span', { 'aria-hidden': 'true' }, '→')) : null,
   );
 

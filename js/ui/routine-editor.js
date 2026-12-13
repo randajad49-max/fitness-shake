@@ -45,7 +45,7 @@ export function render(root, ctx) {
       const items = sortByTime(routine.filter((x) => x.part === part.id));
       return h('section', { class: 'card stack', 'aria-label': part.title },
         h('div', { class: 'row-between' },
-          h('h3', {}, `${part.emoji} ${part.title}`),
+          h('h3', {}, part.title),
           h('span', { class: 'small muted' }, HOURS[part.id])),
         items.length
           ? h('div', {}, items.map((item) => (openId === item.id
